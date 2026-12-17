@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b09" />
+    <meta
+      name="description"
+      content="一款离线可玩的霓虹街机风贪吃蛇小游戏：支持键盘与触屏，包含难度选择、限时金果和本地最高分。"
+    />
+    <title>贪吃蛇 · SNAKE</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c8f560'/%3E%3Cpath d='M18 21h20a8 8 0 1 1 0 16H26a8 8 0 0 0 0 16h20' fill='none' stroke='%230b130e' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='21' r='3.5' fill='%23ff6f59'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+    </div>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="presentation">
+              <rect width="48" height="48" rx="14" fill="#c8f560" />
+              <path
+                d="M13 15h15.5a5.5 5.5 0 0 1 0 11H19.5a5.5 5.5 0 0 0 0 11H35"
+                fill="none"
+                stroke="#0b130e"
+                stroke-width="5.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="35" cy="15" r="2.6" fill="#ff6f59" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="eyebrow">NEON ARCADE <span>·</span> NO. 001</p>
+            <h1>贪吃蛇 <span class="title-tag">SNAKE</span></h1>
+          </div>
+        </div>
+        <button
+          id="soundBtn"
+          class="sound-btn"
+          type="button"
+          data-on="true"
+          aria-pressed="true"
+          aria-label="音效开关"
+          title="音效开关 (M)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.25h3.1L11.5 6v12l-4.4-3.25H4z" fill="currentColor" />
+            <path
+              class="wave"
+              d="M14.5 9.2a4 4 0 0 1 0 5.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <path
+              class="wave"
+              d="M17.2 6.6a7.6 7.6 0 0 1 0 10.8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <path class="slash" d="M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span class="sound-label">音效 <span id="soundState">开</span></span>
+        </button>
+      </header>
+
+      <main class="game-layout">
+        <aside class="sidebar" aria-label="游戏信息与设置">
+          <section class="panel scoreboard" aria-label="得分">
+            <div class="panel-head">
+              <span class="micro-label">SCORE <i>/</i> 本局得分</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <output id="score" class="score-value" aria-live="polite">000</output>
+            <div class="best-row">
+              <span class="best-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2.6l2.85 6.02 6.6.83-4.85 4.56 1.24 6.53L12 17.36 6.16 20.54l1.24-6.53L2.55 9.45l6.6-.83z"
+                    fill="currentColor"
+                  />
+                </svg>
+                最佳 <strong id="best">000</strong>
+              </span>
+              <span class="best-note">本地纪录</span>
+            </div>
+          </section>
+
+          <section class="metrics" aria-label="当前状态">
+            <div class="metric">
+              <span class="micro-label">LENGTH <i>/</i> 长度</span>
+              <div class="metric-value"><strong id="length">3</strong><span>节</span></div>
+            </div>
+            <div class="metric">
+              <span class="micro-label">SPEED <i>/</i> 速度</span>
+              <div class="metric-value"><strong id="speed">Lv.1</strong></div>
+            </div>
+          </section>
+
+          <section class="panel mode-panel" aria-label="难度">
+            <div class="panel-head">
+              <span class="micro-label">MODE <i>/</i> 难度</span>
+            </div>
+            <div class="segmented" role="group" aria-label="选择难度">
+              <button class="mode-btn" type="button" data-difficulty="easy" aria-pressed="false">悠闲</button>
+              <button class="mode-btn" type="button" data-difficulty="normal" aria-pressed="true">标准</button>
+              <button class="mode-btn" type="button" data-difficulty="hard" aria-pressed="false">疾速</button>
+            </div>
+            <p class="mode-hint" id="modeHint">经典节奏，越吃越快。</p>
+          </section>
+
+          <section class="panel controls-card" aria-label="键盘操作">
+            <div class="panel-head">
+              <span class="micro-label">CONTROLS <i>/</i> 操作</span>
+            </div>
+            <dl class="key-list">
+              <div class="key-row">
+                <dt>
+                  <span class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>
+                  <span class="or">/</span>
+                  <kbd>WASD</kbd>
+                </dt>
+                <dd>移动</dd>
+              </div>
+              <div class="key-row">
+                <dt><kbd>Space</kbd><span class="or">/</span><kbd>P</kbd></dt>
+                <dd>暂停 · 继续</dd>
+              </div>
+              <div class="key-row">
+                <dt><kbd>Enter</kbd></dt>
+                <dd>开始 · 重开</dd>
+              </div>
+              <div class="key-row">
+                <dt><kbd>M</kbd></dt>
+                <dd>音效开关</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+
+        <section class="play-area" aria-label="游戏区域">
+          <div class="board-frame" id="boardFrame">
+            <div class="board-screen" id="boardScreen">
+              <canvas
+                id="game"
+                tabindex="0"
+                role="img"
+                aria-label="贪吃蛇棋盘：使用方向键或 WASD 控制蛇移动，吃掉果实变长。"
+              ></canvas>
+
+              <div class="overlay" id="overlay" data-view="start" data-result="">
+                <div class="overlay-card" data-panel="start">
+                  <span class="overlay-kicker">READY?</span>
+                  <h2>准备好了吗？</h2>
+                  <p class="overlay-desc">吃掉果实让身体变长，<br />别撞墙，也别咬到自己。</p>
+                  <p class="gold-tip">
+                    <span class="gold-dot" aria-hidden="true"></span>每吃 5 个果实出现限时金果
+                    <strong>+50</strong>
+                  </p>
+                  <button class="btn btn-primary" id="startBtn" type="button">
+                    <span>开始游戏</span><span class="btn-key">Enter</span>
+                  </button>
+                </div>
+
+                <div class="overlay-card" data-panel="paused">
+                  <span class="overlay-kicker">PAUSED</span>
+                  <h2>暂停一下</h2>
+                  <p class="overlay-desc">喘口气，蛇还在原地等你。</p>
+                  <button class="btn btn-primary" id="resumeBtn" type="button">
+                    <span>继续游戏</span><span class="btn-key">Space</span>
+                  </button>
+                  <button class="btn btn-ghost" id="restartBtn" type="button">重新开始</button>
+                </div>
+
+                <div class="overlay-card" data-panel="over">
+                  <span class="overlay-kicker" id="overKicker">GAME OVER</span>
+                  <h2 id="overTitle">游戏结束</h2>
+                  <div class="result-grid">
+                    <div class="result-cell">
+                      <span class="micro-label">SCORE / 本局</span>
+                      <strong id="finalScore">000</strong>
+                    </div>
+                    <div class="result-cell">
+                      <span class="micro-label">BEST / 最佳</span>
+                      <strong id="finalBest">000</strong>
+                    </div>
+                  </div>
+                  <p class="new-record" id="recordBadge" hidden>★ 新纪录</p>
+                  <p class="overlay-desc" id="overMessage">差一点就破纪录了，再来一局吧。</p>
+                  <button class="btn btn-primary" id="againBtn" type="button">
+                    <span id="againLabel">再来一局</span><span class="btn-key">Enter</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="touch-area" aria-label="触屏操作">
+            <div class="dpad" role="group" aria-label="触屏方向键">
+              <button class="pad-btn pad-up" type="button" data-dir="up" aria-label="向上">
+                <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="pad-btn pad-left" type="button" data-dir="left" aria-label="向左">
+                <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="pad-btn pad-center" id="playPauseBtn" type="button" data-state="idle" aria-label="开始游戏">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
+                  <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" />
+                </svg>
+              </button>
+              <button class="pad-btn pad-right" type="button" data-dir="right" aria-label="向右">
+                <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="pad-btn pad-down" type="button" data-dir="down" aria-label="向下">
+                <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <p class="touch-hint">滑动棋盘，或点按方向键</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>本地运行 · 无需联网</span>
+        <span class="footer-sep">/</span>
+        <span>最高分与设置仅保存在此浏览器</span>
+      </footer>
+    </div>
+
+    <noscript>
+      <p class="noscript">这个游戏需要启用 JavaScript 才能运行。</p>
+    </noscript>
+    <script src="game.js"></script>
+  </body>
+</html>
