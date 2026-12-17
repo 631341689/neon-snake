@@ -841,6 +841,13 @@
       }
     });
 
+    // Clicking the browser chrome or switching apps should not cost a run.
+    window.addEventListener("blur", () => {
+      if (status === "running") {
+        pauseGame();
+      }
+    });
+
     window.addEventListener("resize", resizeCanvas);
     if ("ResizeObserver" in window) {
       const observer = new ResizeObserver(resizeCanvas);
